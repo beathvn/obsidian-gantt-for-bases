@@ -40,6 +40,7 @@ export function config(overrides: Partial<Record<keyof NoteMapperConfig, unknown
 		progressProperty: null,
 		showProgress: false,
 		defaultDurationDays: 1,
+		keepEntryOrder: false,
 		...overrides,
 	} as NoteMapperConfig;
 }

@@ -783,6 +783,8 @@ export class GanttChartView extends BasesView {
 			showProgress: (this.config.get('showProgress') as boolean) ??
 				(progressProperty != null), // auto-enable if progress property detected
 			defaultDurationDays: this.plugin.settings.defaultDurationDays,
+			// Bases hands the entries over sorted; keep that order when a sort is set.
+			keepEntryOrder: this.config.getSort().length > 0,
 		};
 	}
 

@@ -285,6 +285,10 @@ With **Show progress** on (and **Drag to set progress** not turned off), a small
 
 ---
 
+## Order of the Rows
+
+Without a sort, notes are listed by start date. If you set a **sort** in the base's toolbar (e.g. by name), the chart follows it instead. Either way, a note's prerequisites are listed above it, so dependency arrows point down: when the sort would put one below, only that prerequisite moves up, to just above the note that waits for it. (Notes that depend on each other in a loop can't all be in order, so one of their arrows points up.)
+
 ## Grouping Notes
 
 If you configure **grouping** in the view (e.g., group by `status`), the Gantt chart reflects this with **group headers** — visual section bars that span the full date range of their group's notes.

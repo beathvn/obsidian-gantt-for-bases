@@ -33,6 +33,8 @@ export interface NoteMapperConfig {
 	showProgress: boolean;
 	/** How many days a note without an end date is drawn (fixed, so moving it keeps its length). */
 	defaultDurationDays: number;
+	/** Keep the order of the entries (the base is sorted) instead of ordering by start date. */
+	keepEntryOrder: boolean;
 }
 
 /** Color class palette — maps to CSS classes gantt-color-0 through gantt-color-7. */
@@ -273,14 +275,15 @@ export function mapEntriesToNotes(
 		});
 	}
 
-	return sortByDependencies(notes);
+	return sortByDependencies(notes, config.keepEntryOrder);
 }
 
 /**
- * Start-date order, adjusted so every note comes after its dependencies.
+ * Start-date order, or with `keepEntryOrder` the order the notes came in
+ * (the base's sort), adjusted so every note comes after its dependencies.
  * This ensures dependency arrows always point downward in the chart.
  */
-function sortByDependencies(notes: GanttNote[]): GanttNote[] {
+function sortByDependencies(notes: GanttNote[], keepEntryOrder: boolean): GanttNote[] {
 	if (notes.length <= 1) return notes;
 
 	const noteMap = new Map<string, GanttNote>();
@@ -298,6 +301,8 @@ function sortByDependencies(notes: GanttNote[]): GanttNote[] {
 		}
 		depsOf.set(t.id, deps);
 	}
+
+	if (keepEntryOrder) return placePrerequisitesFirst(notes, noteMap, depsOf);
 
 	const sorted: GanttNote[] = [];
 	const placed = new Set<string>();
@@ -328,5 +333,35 @@ function sortByDependencies(notes: GanttNote[]): GanttNote[] {
 		remaining.delete(next.id);
 	}
 
+	return sorted;
+}
+
+/**
+ * Keep the given order, but place each note's prerequisites (and theirs)
+ * right before it when they would otherwise come later. Only those move, so
+ * the rest of the order stays as the base sorts it. In a cycle, the note that
+ * closes it is placed as is.
+ */
+function placePrerequisitesFirst(
+	notes: GanttNote[],
+	noteMap: Map<string, GanttNote>,
+	depsOf: Map<string, Set<string>>,
+): GanttNote[] {
+	const position = new Map(notes.map((t, i) => [t.id, i]));
+	const sorted: GanttNote[] = [];
+	const placed = new Set<string>();
+	const visiting = new Set<string>();
+
+	const place = (id: string): void => {
+		if (placed.has(id) || visiting.has(id)) return;
+		visiting.add(id);
+		const deps = [...depsOf.get(id)!].sort((a, b) => position.get(a)! - position.get(b)!);
+		for (const dep of deps) place(dep);
+		visiting.delete(id);
+		placed.add(id);
+		sorted.push(noteMap.get(id)!);
+	};
+
+	for (const t of notes) place(t.id);
 	return sorted;
 }

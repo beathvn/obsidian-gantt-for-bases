@@ -202,6 +202,57 @@ describe('mapEntriesToNotes: order', () => {
 	});
 });
 
+describe('mapEntriesToNotes: order when the base is sorted', () => {
+	it('follows the order Bases hands over instead of the start date', () => {
+		const notes = map(
+			[
+				entry('C.md', { start: '2025-03-01' }),
+				entry('A.md', { start: '2025-01-01' }),
+				entry('B.md', { start: '2025-02-01' }),
+			],
+			{ keepEntryOrder: true },
+		);
+		expect(names(notes)).toEqual(['C', 'A', 'B']);
+	});
+
+	it('moves a prerequisite up to just above the note that depends on it', () => {
+		const notes = map(
+			[
+				entry('Build.md', { start: '2025-02-01', after: '[[Design]]' }),
+				entry('Other.md', { start: '2025-03-01' }),
+				entry('Design.md', { start: '2025-01-01' }),
+			],
+			{ keepEntryOrder: true, dependenciesProperty: 'note.after' },
+		);
+		expect(names(notes)).toEqual(['Design', 'Build', 'Other']);
+	});
+
+	it('moves a whole chain of prerequisites up, in dependency order', () => {
+		const notes = map(
+			[
+				entry('Launch.md', { start: '2025-03-01', after: '[[Build]]' }),
+				entry('Other.md', { start: '2025-04-01' }),
+				entry('Build.md', { start: '2025-02-01', after: '[[Design]]' }),
+				entry('Design.md', { start: '2025-01-01' }),
+			],
+			{ keepEntryOrder: true, dependenciesProperty: 'note.after' },
+		);
+		expect(names(notes)).toEqual(['Design', 'Build', 'Launch', 'Other']);
+	});
+
+	it('keeps every note when dependencies are circular', () => {
+		const notes = map(
+			[
+				entry('A.md', { start: '2025-01-02', after: '[[B]]' }),
+				entry('B.md', { start: '2025-01-01', after: '[[A]]' }),
+				entry('C.md', { start: '2025-01-03' }),
+			],
+			{ keepEntryOrder: true, dependenciesProperty: 'note.after' },
+		);
+		expect([...names(notes)].sort()).toEqual(['A', 'B', 'C']);
+	});
+});
+
 describe('createGroupHeaderBar', () => {
 	const note = (start: string, end: string) =>
 		map([entry(`${start}.md`, { start, end })])[0];
