@@ -431,7 +431,7 @@ The dependencies property must list the notes **this one waits for**, so put it 
 
 ### Manual
 
-1. Download `main.js`, `styles.css`, and `manifest.json` from the [latest release](https://github.com/beathvn/obsidian-bases-gantt/releases/latest)
+1. Download `main.js`, `styles.css`, and `manifest.json` from the [latest release](https://github.com/beathvn/obsidian-gantt-for-bases/releases/latest)
 2. Create a folder called `gantt-for-bases` inside your vault's `.obsidian/plugins/` directory
 3. Place the three files in that folder
 4. Enable the plugin in **Settings > Community plugins**
@@ -441,8 +441,8 @@ The dependencies property must list the notes **this one waits for**, so put it 
 ## Development
 
 ```bash
-git clone https://github.com/beathvn/obsidian-bases-gantt
-cd obsidian-bases-gantt
+git clone https://github.com/beathvn/obsidian-gantt-for-bases
+cd obsidian-gantt-for-bases
 npm install
 npm run dev    # watch mode with source maps
 npm run build  # type check + production build
